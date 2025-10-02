@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Vagas SISREG</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+h1 { text-align: center; }
+input[type=text] {
+  margin-bottom: 12px; padding: 8px; width: 100%;
+  border: 1px solid #ccc; border-radius: 4px;
+}
+table {
+  border-collapse: collapse; width: 100%; background: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+th, td {
+  text-align: left; padding: 10px; border-bottom: 1px solid #ddd;
+}
+th { background: #333; color: white; cursor: pointer; }
+tr:hover { background: #f1f1f1; }
+</style>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+  // 🔑 Substitua com sua configuração do Firebase Web App
+  const firebaseConfig = {
+    apiKey: "API_KEY_AQUI",
+    authDomain: "PROJETO.firebaseapp.com",
+    projectId: "PROJETO",
+    storageBucket: "PROJETO.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "APP_ID"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
+</head>
+<body>
+<h1>Vagas SISREG</h1>
+<input type="text" id="searchInput" onkeyup="searchTable()" placeholder="Buscar...">
+<table id="resultTable" data-sort-col="-1" data-sort-dir="asc">
+<thead>
+<tr>
+  <th onclick="sortTable(0)">Nome</th>
+  <th onclick="sortTable(1)">Código</th>
+  <th onclick="sortTable(2)">Fichas</th>
+  <th onclick="sortTable(3)">Data/Vaga</th>
+  <th onclick="sortTable(4)">Data Verificação</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<!-- Dados serão carregados aqui -->
+</tbody>
+</table>
+
+<script>
+// 🔹 Função para carregar dados do Firestore
+async function loadData() {
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  const snapshot = await db.collection("sisreg").get();
+  snapshot.forEach(doc => {
+    const data = doc.data();
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${data.nome}</td>
+      <td>${data.codigo}</td>
+      <td>${data.fichas}</td>
+      <td>${data.data_vaga}</td>
+      <td>${data.verificado_em}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// 🔹 Função de busca
+function searchTable() {
+  const input = document.getElementById("searchInput").value.toUpperCase();
+  const trs = document.getElementById("resultTable").getElementsByTagName("tr");
+  for (let i = 1; i < trs.length; i++) {
+    let show = false;
+    const tds = trs[i].getElementsByTagName("td");
+    for (let j = 0; j < tds.length; j++) {
+      if (tds[j].innerText.toUpperCase().includes(input)) {
+        show = true; break;
+      }
+    }
+    trs[i].style.display = show ? "" : "none";
+  }
+}
+
+// 🔹 Função para ordenar colunas
+function sortTable(n) {
+  const table = document.getElementById("resultTable");
+  const rows = Array.from(table.rows).slice(1);
+  const asc = !(table.getAttribute("data-sort-col") == n && table.getAttribute("data-sort-dir") == "asc");
+
+  rows.sort((a,b) => {
+    let x = a.cells[n].innerText.trim();
+    let y = b.cells[n].innerText.trim();
+    if (!isNaN(parseFloat(x)) && !isNaN(parseFloat(y))) {
+      x = parseFloat(x); y = parseFloat(y);
+    }
+    return x < y ? (asc?-1:1) : x > y ? (asc?1:-1) : 0;
+  });
+
+  rows.forEach(r => table.tBodies[0].appendChild(r));
+  table.setAttribute("data-sort-col", n);
+  table.setAttribute("data-sort-dir", asc ? "asc" : "desc");
+}
+
+// 🔹 Inicializa
+loadData();
+</script>
+</body>
+</html>
