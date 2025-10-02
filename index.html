@@ -20,20 +20,23 @@ th, td {
 th { background: #333; color: white; cursor: pointer; }
 tr:hover { background: #f1f1f1; }
 </style>
+
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script>
   // 🔑 Substitua com sua configuração do Firebase Web App
   const firebaseConfig = {
-    apiKey: "API_KEY_AQUI",
-    authDomain: "PROJETO.firebaseapp.com",
-    projectId: "PROJETO",
-    storageBucket: "PROJETO.appspot.com",
-    messagingSenderId: "SENDER_ID",
-    appId: "APP_ID"
+    apiKey: "AIzaSyCPHafOWrnQuQR7kfngaBqrJgQ2ODt7Y5k",
+    authDomain: "sisreg-vagas.firebaseapp.com",
+    projectId: "sisreg-vagas",
+    storageBucket: "sisreg-vagas.firebasestorage.app",
+    messagingSenderId: "88535784573",
+    appId: "1:88535784573:web:3dfd9aa71cdfbc64482514",
+    measurementId: "G-8CEBBBKVSL"
   };
 
+  // Inicializa Firebase
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 </script>
@@ -62,19 +65,26 @@ async function loadData() {
   const tbody = document.getElementById("tableBody");
   tbody.innerHTML = "";
 
-  const snapshot = await db.collection("sisreg").get();
-  snapshot.forEach(doc => {
-    const data = doc.data();
+  try {
+    const snapshot = await db.collection("sisreg").get();
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${data.nome}</td>
+        <td>${data.codigo}</td>
+        <td>${data.fichas}</td>
+        <td>${data.data_vaga}</td>
+        <td>${data.verificado_em}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (error) {
+    console.error("Erro ao carregar dados:", error);
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${data.nome}</td>
-      <td>${data.codigo}</td>
-      <td>${data.fichas}</td>
-      <td>${data.data_vaga}</td>
-      <td>${data.verificado_em}</td>
-    `;
+    tr.innerHTML = `<td colspan="5" style="color:red;text-align:center;">Erro ao carregar dados do Firestore</td>`;
     tbody.appendChild(tr);
-  });
+  }
 }
 
 // 🔹 Função de busca
@@ -113,7 +123,7 @@ function sortTable(n) {
   table.setAttribute("data-sort-dir", asc ? "asc" : "desc");
 }
 
-// 🔹 Inicializa
+// 🔹 Inicializa a tabela
 loadData();
 </script>
 </body>
